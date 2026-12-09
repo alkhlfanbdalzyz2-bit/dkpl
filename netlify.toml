@@ -1,10 +1,6 @@
 [build]
   publish = "."
-  command = "echo 'static site + functions'"
-
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
+  command = ""
 
 [[headers]]
   for = "/sw.js"

@@ -813,7 +813,7 @@ async function enableNotifs(){
 /* ---- Server push (Netlify): reminders arrive even when the app is closed ---- */
 const VAPID_PUBLIC = 'BHpeRT8r8Sp2gkX1Ra41L4rTa-blLD6MYFO8XaxbJaA7XX0agPi_Yw6XQMu25Lac8QrONK3R3Z0r5qcWl14ouxc';
 const PUSH_API = '/api/push';
-const pushCapable = () => 'serviceWorker' in navigator && 'PushManager' in window && location.protocol === 'https:' && !/github\.io$/.test(location.hostname);
+const pushCapable = () => false; // server push removed to save Netlify credits — reminders run inside the app
 function b64uToBytes(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); const raw = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(raw, c => c.charCodeAt(0)); }
 async function subscribePush(){
   if(!pushCapable()) return false;
@@ -993,6 +993,8 @@ if(sessionStorage.getItem('dkpl.splash') && S.setupDone){ $('#splash').classList
 else { sessionStorage.setItem('dkpl.splash','1'); showSplash(); }
 setInterval(tick, 30000);
 setTimeout(checkReminders, 1500);
+// Clean up old server-push subscriptions from the previous version
+if(S.settings.push){ S.settings.push = false; save(); if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.pushManager && r.pushManager.getSubscription()).then(sub => sub && sub.unsubscribe()).catch(()=>{}); }
 setTimeout(() => { if(S.settings.notif && S.settings.push && pushCapable() && Date.now() - (S.pushSynced||0) > 6*3600e3) syncPush(); }, 2500);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && S.settings.push && pushCapable() && Date.now() - (S.pushSynced||0) > 6*3600e3) syncPush(); });
 /* ---- Moving from the old GitHub link to Netlify (data travels in the URL hash) ---- */
