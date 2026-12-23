@@ -308,7 +308,15 @@ function load(){
   catch(e){ S = defaults(); }
   S = migrate(S);
 }
+/* أي بيانات جاية من ملف أو رابط: نشيل منها رموز HTML عشان ما تتحول لكود */
+function cleanDeep(v, k){
+  if(typeof v === 'string') return v.replace(/^(text|name|title|note|body)$/.test(k) ? /[<>]/g : /[<>"'`&;]/g, '');
+  if(Array.isArray(v)) return v.map(x => cleanDeep(x, k));
+  if(v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([a]) => a !== '__proto__').map(([a,b]) => [a.replace(/[<>"'`&]/g,''), cleanDeep(b, a)]));
+  return v;
+}
 function migrate(s){
+  s = cleanDeep(s, '');
   const d = defaults();
   s.settings = Object.assign({}, d.settings, s.settings||{});
   s.tasks = s.tasks || d.tasks;
